@@ -1,0 +1,1252 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESONANDO 2026 - Escáner presencial</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f4f1f8;
+      font-family: Arial, sans-serif;
+      color: #252033;
+    }
+
+    .contenedor {
+      max-width: 480px;
+      margin: auto;
+    }
+
+    .encabezado {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    h1 {
+      color: #563487;
+      margin: 0;
+      font-size: 27px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-top: 0;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      background: #563487;
+      color: white;
+      border-radius: 20px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    .tarjeta {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px #0000000c;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d5cedf;
+      border-radius: 10px;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: #563487;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 6px 0;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .secundario {
+      background: #eee8f5;
+      color: #563487;
+    }
+
+    .confirmar {
+      background: #237447;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    .mensaje {
+      padding: 14px;
+      border-radius: 10px;
+      margin: 12px 0;
+      line-height: 1.5;
+    }
+
+    .exito {
+      background: #e4f5e9;
+      color: #176238;
+    }
+
+    .error {
+      background: #fde8e8;
+      color: #a52828;
+    }
+
+    .aviso {
+      background: #fff1d6;
+      color: #845900;
+    }
+
+    .neutral {
+      background: #eee8f5;
+      color: #563487;
+    }
+
+    .contadores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .contador {
+      background: #f4f1f8;
+      padding: 12px 4px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .contador strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 5px;
+    }
+
+    #restantes {
+      color: #237447;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    .nota {
+      font-size: 13px;
+      color: #777;
+      line-height: 1.5;
+    }
+
+    #nombre {
+      overflow-wrap: anywhere;
+    }
+
+    .pie {
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      padding: 10px;
+    }
+
+    #puente {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<iframe
+  id="puente"
+  title="Conexión segura"
+  src="https://script.google.com/macros/s/AKfycbwRfjdj2eDgaJgO8W5h1_hrpFWzeVB42sR2REKluyuR1vMrLhdb2M4szC7WjwH8xhkd/exec?modo=puente">
+</iframe>
+
+<div class="contenedor">
+
+  <div class="encabezado">
+    <h1>RESONANDO 2026</h1>
+    <div class="etiqueta">VENTAS PRESENCIALES</div>
+    <p>Control de ingreso</p>
+  </div>
+
+  <div id="acceso" class="tarjeta">
+
+    <h2>Acceso del equipo</h2>
+
+    <p>Ingresa el PIN entregado por coordinación.</p>
+
+    <div id="conexion" class="mensaje neutral">
+      Conectando con el sistema...
+    </div>
+
+    <input
+      id="pin"
+      type="password"
+      inputmode="numeric"
+      maxlength="6"
+      autocomplete="off"
+      placeholder="PIN de 6 dígitos"
+    >
+
+    <button
+      id="btnAcceso"
+      onclick="iniciarSesion()"
+      disabled
+    >
+      Ingresar
+    </button>
+
+    <div id="mensajeAcceso" class="oculto"></div>
+
+  </div>
+
+  <div id="sistema" class="oculto">
+
+    <div class="tarjeta">
+
+      <h2>Validar entrada presencial</h2>
+
+      <button id="btnCamara" onclick="abrirCamara()">
+        Escanear código QR
+      </button>
+
+      <div id="reader" class="oculto"></div>
+
+      <button
+        id="btnCerrarCamara"
+        class="secundario oculto"
+        onclick="cerrarCamara()"
+      >
+        Cerrar cámara
+      </button>
+
+      <button
+        id="btnImagen"
+        class="secundario"
+        onclick="elemento('archivo').click()"
+      >
+        Leer QR desde una imagen
+      </button>
+
+      <input
+        id="archivo"
+        type="file"
+        accept="image/*"
+        class="oculto"
+        onchange="leerImagen(this)"
+      >
+
+      <p class="nota">
+        También puedes ingresar el código manualmente.
+      </p>
+
+      <input
+        id="codigo"
+        type="text"
+        autocomplete="off"
+        autocapitalize="characters"
+        placeholder="RES-P-..."
+      >
+
+      <button id="btnBuscar" onclick="buscarEntrada()">
+        Consultar entrada
+      </button>
+
+      <div id="mensaje" class="oculto"></div>
+
+    </div>
+
+    <div id="resultado" class="tarjeta oculto">
+
+      <h2 id="nombre"></h2>
+
+      <p>
+        Entrada N.º <strong id="numero"></strong>
+      </p>
+
+      <div class="contadores">
+
+        <div class="contador">
+          <strong id="total">0</strong>
+          Compradas
+        </div>
+
+        <div class="contador">
+          <strong id="ingresadas">0</strong>
+          Ingresaron
+        </div>
+
+        <div class="contador">
+          <strong id="restantes">0</strong>
+          Disponibles
+        </div>
+
+      </div>
+
+      <div id="registro" class="oculto">
+
+        <label for="cantidadAhora">
+          ¿Cuántas personas ingresan ahora?
+        </label>
+
+        <select id="cantidadAhora"></select>
+
+        <button
+          id="btnConfirmar"
+          class="confirmar"
+          onclick="confirmarIngreso()"
+        >
+          Confirmar ingreso
+        </button>
+
+        <p class="nota">
+          Confirma únicamente la cantidad de personas
+          presentes en este momento.
+        </p>
+
+      </div>
+
+      <button
+        id="btnNueva"
+        class="secundario"
+        onclick="nuevaEntrada()"
+      >
+        Validar otra entrada
+      </button>
+
+    </div>
+
+    <button
+      id="btnSalir"
+      class="secundario"
+      onclick="cerrarSesion()"
+    >
+      Cerrar sesión
+    </button>
+
+  </div>
+
+  <div class="pie">
+    Uso exclusivo del equipo de acceso.
+  </div>
+
+</div>
+
+<script>
+
+  let token = '';
+  let entradaActual = null;
+  let codigoActual = '';
+
+  let escaner = null;
+  let ocupado = false;
+  let camaraActiva = false;
+  let camaraCambiando = false;
+
+  let puenteListo = false;
+  let ventanaPuente = null;
+  let origenPuente = null;
+
+  let solicitudes = new Map();
+
+  function elemento(id) {
+    return document.getElementById(id);
+  }
+
+  function mostrar(id) {
+    elemento(id).classList.remove('oculto');
+  }
+
+  function ocultar(id) {
+    elemento(id).classList.add('oculto');
+  }
+
+  function mensaje(id, texto, tipo) {
+
+    const caja = elemento(id);
+
+    caja.textContent = texto;
+    caja.className = 'mensaje ' + tipo;
+
+  }
+
+  function bloquear(valor) {
+
+    ocupado = valor;
+
+    [
+      'btnBuscar',
+      'btnConfirmar',
+      'codigo',
+      'cantidadAhora',
+      'archivo',
+      'btnCamara',
+      'btnImagen',
+      'btnNueva',
+      'btnSalir'
+    ].forEach(function(id) {
+
+      elemento(id).disabled = valor;
+
+    });
+
+  }
+
+  function origenGoogleValido(origen) {
+
+    try {
+
+      const url = new URL(origen);
+
+      return url.protocol === 'https:' && (
+        url.hostname === 'script.google.com' ||
+        url.hostname === 'script.googleusercontent.com' ||
+        url.hostname.endsWith('.googleusercontent.com') ||
+        url.hostname.endsWith('-script.googleusercontent.com')
+      );
+
+    } catch (e) {
+
+      return false;
+
+    }
+
+  }
+
+  function perteneceAlPuente(ventana) {
+
+    try {
+
+      const raiz = elemento('puente').contentWindow;
+
+      let actual = ventana;
+
+      for (let i = 0; i < 12 && actual; i++) {
+
+        if (actual === raiz) return true;
+
+        if (actual === window || actual.parent === actual) {
+          return false;
+        }
+
+        actual = actual.parent;
+
+      }
+
+    } catch (e) {}
+
+    return false;
+
+  }
+
+  window.addEventListener('message', function(evento) {
+
+    if (!origenGoogleValido(evento.origin)) return;
+
+    const datos = evento.data;
+
+    if (!datos || typeof datos !== 'object') return;
+
+    if (datos.tipo === 'RESONANDO_LISTO') {
+
+      if (!perteneceAlPuente(evento.source)) return;
+
+      ventanaPuente = evento.source;
+      origenPuente = evento.origin;
+      puenteListo = true;
+
+      mensaje(
+        'conexion',
+        'Sistema conectado',
+        'exito'
+      );
+
+      elemento('btnAcceso').disabled = false;
+
+      return;
+
+    }
+
+    if (
+      evento.source !== ventanaPuente ||
+      evento.origin !== origenPuente
+    ) return;
+
+    if (datos.tipo === 'RESONANDO_RESPUESTA') {
+
+      const pendiente = solicitudes.get(
+        datos.solicitud
+      );
+
+      if (!pendiente) return;
+
+      clearTimeout(pendiente.temporizador);
+
+      solicitudes.delete(datos.solicitud);
+
+      pendiente.resolve(datos.respuesta);
+
+    }
+
+  });
+
+  function buscarPuente(ventana, profundidad) {
+
+    if (!ventana || profundidad > 8) return;
+
+    try {
+
+      ventana.postMessage({
+        tipo: 'RESONANDO_CONEXION'
+      }, '*');
+
+      const cantidad = Math.min(ventana.length, 20);
+
+      for (let i = 0; i < cantidad; i++) {
+
+        buscarPuente(
+          ventana.frames[i],
+          profundidad + 1
+        );
+
+      }
+
+    } catch (e) {}
+
+  }
+
+  const intervaloConexion = setInterval(function() {
+
+    if (puenteListo) {
+
+      clearInterval(intervaloConexion);
+
+      return;
+
+    }
+
+    buscarPuente(
+      elemento('puente').contentWindow,
+      0
+    );
+
+  }, 800);
+
+  setTimeout(function() {
+
+    if (!puenteListo) {
+
+      mensaje(
+        'conexion',
+        'La conexión está tardando. Comprueba tu internet o recarga la página.',
+        'aviso'
+      );
+
+    }
+
+  }, 15000);
+
+  function solicitar(tipo, datos) {
+
+    return new Promise(function(resolve, reject) {
+
+      if (
+        !puenteListo ||
+        !ventanaPuente ||
+        !origenPuente
+      ) {
+
+        reject(new Error('Sistema desconectado'));
+
+        return;
+
+      }
+
+      const solicitud = crypto.randomUUID();
+
+      const temporizador = setTimeout(function() {
+
+        solicitudes.delete(solicitud);
+
+        reject(new Error('Tiempo de espera agotado'));
+
+      }, 30000);
+
+      solicitudes.set(solicitud, {
+        resolve: resolve,
+        reject: reject,
+        temporizador: temporizador
+      });
+
+      try {
+
+        ventanaPuente.postMessage(
+          Object.assign({}, datos, {
+            tipo: tipo,
+            solicitud: solicitud
+          }),
+          origenPuente
+        );
+
+      } catch (error) {
+
+        clearTimeout(temporizador);
+        solicitudes.delete(solicitud);
+        reject(error);
+
+      }
+
+    });
+
+  }
+
+  async function iniciarSesion() {
+
+    if (elemento('btnAcceso').disabled) return;
+
+    const pin = elemento('pin').value.trim();
+
+    if (!/^\d{6}$/.test(pin)) {
+
+      mensaje(
+        'mensajeAcceso',
+        'Ingresa un PIN de 6 dígitos.',
+        'error'
+      );
+
+      return;
+
+    }
+
+    elemento('btnAcceso').disabled = true;
+
+    mensaje(
+      'mensajeAcceso',
+      'Comprobando acceso...',
+      'neutral'
+    );
+
+    try {
+
+      const r = await solicitar(
+        'RESONANDO_LOGIN',
+        { pin: pin }
+      );
+
+      if (r.estado === 'autorizada') {
+
+        token = r.token;
+
+        elemento('pin').value = '';
+
+        ocultar('acceso');
+        ocultar('mensajeAcceso');
+        mostrar('sistema');
+
+      } else {
+
+        mensaje(
+          'mensajeAcceso',
+          r.mensaje,
+          'error'
+        );
+
+      }
+
+    } catch (e) {
+
+      mensaje(
+        'mensajeAcceso',
+        'No se pudo conectar. Intenta nuevamente.',
+        'error'
+      );
+
+    } finally {
+
+      elemento('btnAcceso').disabled = !puenteListo;
+
+    }
+
+  }
+
+  async function abrirCamara() {
+
+    if (
+      ocupado ||
+      camaraActiva ||
+      camaraCambiando
+    ) return;
+
+    if (typeof Html5Qrcode === 'undefined') {
+
+      mensaje(
+        'mensaje',
+        'No se cargó el lector QR. Utiliza el código manual.',
+        'aviso'
+      );
+
+      return;
+
+    }
+
+    if (
+      !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia
+    ) {
+
+      mensaje(
+        'mensaje',
+        'El navegador no permite acceder a la cámara.',
+        'error'
+      );
+
+      return;
+
+    }
+
+    camaraCambiando = true;
+
+    entradaActual = null;
+
+    ocultar('resultado');
+    ocultar('mensaje');
+
+    mostrar('reader');
+    mostrar('btnCerrarCamara');
+
+    try {
+
+      escaner = new Html5Qrcode('reader');
+
+      await escaner.start(
+
+        { facingMode: 'environment' },
+
+        {
+          fps: 10,
+          qrbox: function(ancho, alto) {
+
+            const lado = Math.floor(
+              Math.min(ancho, alto) * 0.75
+            );
+
+            return {
+              width: lado,
+              height: lado
+            };
+
+          }
+        },
+
+        async function(texto) {
+
+          if (
+            ocupado ||
+            camaraCambiando ||
+            !camaraActiva
+          ) return;
+
+          bloquear(true);
+
+          await cerrarCamara();
+
+          elemento('codigo').value = texto;
+
+          bloquear(false);
+
+          buscarEntrada();
+
+        },
+
+        function() {}
+
+      );
+
+      camaraActiva = true;
+
+    } catch (error) {
+
+      camaraActiva = false;
+
+      try {
+
+        if (escaner) escaner.clear();
+
+      } catch (e) {}
+
+      escaner = null;
+
+      ocultar('reader');
+      ocultar('btnCerrarCamara');
+
+      mensaje(
+        'mensaje',
+        'No se pudo abrir la cámara. Revisa los permisos del navegador o utiliza una imagen.',
+        'aviso'
+      );
+
+    } finally {
+
+      camaraCambiando = false;
+
+    }
+
+  }
+
+  async function cerrarCamara() {
+
+    if (camaraCambiando) return;
+
+    camaraCambiando = true;
+
+    try {
+
+      if (escaner && camaraActiva) {
+
+        await escaner.stop();
+
+      }
+
+      if (escaner) {
+
+        escaner.clear();
+
+      }
+
+    } catch (e) {
+
+      console.log(e);
+
+    } finally {
+
+      escaner = null;
+      camaraActiva = false;
+      camaraCambiando = false;
+
+      ocultar('reader');
+      ocultar('btnCerrarCamara');
+
+    }
+
+  }
+
+  async function leerImagen(input) {
+
+    const archivo = input.files[0];
+
+    if (
+      !archivo ||
+      ocupado ||
+      camaraCambiando
+    ) {
+
+      input.value = '';
+
+      return;
+
+    }
+
+    bloquear(true);
+
+    await cerrarCamara();
+
+    mostrar('reader');
+
+    try {
+
+      if (typeof Html5Qrcode === 'undefined') {
+
+        throw new Error('Lector no disponible');
+
+      }
+
+      escaner = new Html5Qrcode('reader');
+
+      const texto = await escaner.scanFile(
+        archivo,
+        true
+      );
+
+      elemento('codigo').value = texto;
+
+      await cerrarCamara();
+
+      bloquear(false);
+
+      buscarEntrada();
+
+    } catch (e) {
+
+      await cerrarCamara();
+
+      bloquear(false);
+
+      mensaje(
+        'mensaje',
+        'No se pudo leer el QR de la imagen.',
+        'error'
+      );
+
+    } finally {
+
+      input.value = '';
+
+    }
+
+  }
+
+  async function buscarEntrada() {
+
+    if (ocupado || camaraCambiando) return;
+
+    const codigo = elemento('codigo')
+      .value.trim().toUpperCase();
+
+    if (!codigo) {
+
+      mensaje(
+        'mensaje',
+        'Escanea o ingresa un código.',
+        'error'
+      );
+
+      return;
+
+    }
+
+    bloquear(true);
+
+    await cerrarCamara();
+
+    entradaActual = null;
+    codigoActual = codigo;
+
+    ocultar('resultado');
+    ocultar('registro');
+
+    mensaje(
+      'mensaje',
+      'Consultando entrada...',
+      'neutral'
+    );
+
+    try {
+
+      const r = await solicitar(
+        'RESONANDO_VALIDAR',
+        {
+          codigo: codigoActual,
+          confirmar: false,
+          token: token
+        }
+      );
+
+      procesarResultado(r);
+
+    } catch (e) {
+
+      errorConsulta();
+
+    }
+
+  }
+
+  function procesarResultado(r) {
+
+    bloquear(false);
+
+    ocultar('registro');
+
+    entradaActual = null;
+
+    if (r.estado === 'sesion_expirada') {
+
+      volverAcceso(r.mensaje);
+
+      return;
+
+    }
+
+    if (
+      typeof r.cantidad === 'number' &&
+      typeof r.ingresadas === 'number' &&
+      typeof r.restantes === 'number'
+    ) {
+
+      elemento('nombre').textContent =
+        r.nombre || '';
+
+      elemento('numero').textContent =
+        r.numero || '';
+
+      elemento('total').textContent =
+        r.cantidad;
+
+      elemento('ingresadas').textContent =
+        r.ingresadas;
+
+      elemento('restantes').textContent =
+        r.restantes;
+
+      mostrar('resultado');
+
+    } else {
+
+      ocultar('resultado');
+
+    }
+
+    if (r.estado === 'valida') {
+
+      mensaje(
+        'mensaje',
+        r.mensaje,
+        'exito'
+      );
+
+      entradaActual = r;
+
+      const selector = elemento('cantidadAhora');
+
+      selector.innerHTML = '';
+
+      for (let i = 1; i <= r.restantes; i++) {
+
+        const opcion = document.createElement('option');
+
+        opcion.value = i;
+
+        opcion.textContent =
+          i + (i === 1 ? ' persona' : ' personas');
+
+        selector.appendChild(opcion);
+
+      }
+
+      mostrar('registro');
+
+    } else if (r.estado === 'registrada') {
+
+      mensaje(
+        'mensaje',
+        r.mensaje,
+        'exito'
+      );
+
+    } else if (
+      r.estado === 'utilizada' ||
+      r.estado === 'revisar'
+    ) {
+
+      mensaje(
+        'mensaje',
+        r.mensaje,
+        'aviso'
+      );
+
+    } else {
+
+      mensaje(
+        'mensaje',
+        r.mensaje || 'No se pudo validar la entrada.',
+        'error'
+      );
+
+    }
+
+  }
+
+  async function confirmarIngreso() {
+
+    if (ocupado || !entradaActual) return;
+
+    const cantidad = Number(
+      elemento('cantidadAhora').value
+    );
+
+    if (
+      !Number.isInteger(cantidad) ||
+      cantidad < 1 ||
+      cantidad > entradaActual.restantes
+    ) return;
+
+    const aceptado = window.confirm(
+      '¿Confirmar el ingreso de ' +
+      cantidad +
+      ' persona(s)?'
+    );
+
+    if (!aceptado) return;
+
+    bloquear(true);
+
+    mensaje(
+      'mensaje',
+      'Registrando ingreso...',
+      'neutral'
+    );
+
+    try {
+
+      const r = await solicitar(
+        'RESONANDO_VALIDAR',
+        {
+          codigo: codigoActual,
+          confirmar: true,
+          token: token,
+          cantidadEsperada: entradaActual.cantidad,
+          cantidadAhora: cantidad,
+          ingresadasEsperadas: entradaActual.ingresadas
+        }
+      );
+
+      procesarResultado(r);
+
+    } catch (e) {
+
+      errorConsulta();
+
+    }
+
+  }
+
+  function errorConsulta() {
+
+    bloquear(false);
+
+    entradaActual = null;
+
+    ocultar('registro');
+
+    mensaje(
+      'mensaje',
+      'Error de conexión. Consulta nuevamente el código antes de intentar registrar otro ingreso.',
+      'error'
+    );
+
+  }
+
+  function nuevaEntrada() {
+
+    if (ocupado) return;
+
+    entradaActual = null;
+    codigoActual = '';
+
+    elemento('codigo').value = '';
+
+    ocultar('resultado');
+    ocultar('registro');
+    ocultar('mensaje');
+
+  }
+
+  async function volverAcceso(texto) {
+
+    await cerrarCamara();
+
+    token = '';
+
+    bloquear(false);
+
+    nuevaEntrada();
+
+    ocultar('sistema');
+    mostrar('acceso');
+
+    if (texto) {
+
+      mensaje(
+        'mensajeAcceso',
+        texto,
+        'aviso'
+      );
+
+    }
+
+  }
+
+  async function cerrarSesion() {
+
+    if (ocupado || camaraCambiando) return;
+
+    const tokenAnterior = token;
+
+    bloquear(true);
+
+    try {
+
+      await solicitar(
+        'RESONANDO_LOGOUT',
+        { token: tokenAnterior }
+      );
+
+      await volverAcceso('Sesión cerrada.');
+
+    } catch (e) {
+
+      await volverAcceso(
+        'Sesión cerrada en este dispositivo.'
+      );
+
+    }
+
+  }
+
+  elemento('pin').addEventListener(
+    'keydown',
+    function(e) {
+
+      if (e.key === 'Enter') iniciarSesion();
+
+    }
+  );
+
+  elemento('codigo').addEventListener(
+    'keydown',
+    function(e) {
+
+      if (e.key === 'Enter') buscarEntrada();
+
+    }
+  );
+
+</script>
+
+</body>
+</html>
