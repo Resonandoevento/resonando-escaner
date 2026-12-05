@@ -2095,3 +2095,169 @@
 
 </body>
 </html>
+<script>
+let ingresosPrevios = 0;
+
+const ocultarOriginal = ocultarConfirmacion;
+
+ocultarConfirmacion = function() {
+  ocultarOriginal();
+  ingresosPrevios = 0;
+  document.getElementById("selectorPersonas")
+    ?.remove();
+};
+
+const procesarOriginal = procesarRespuesta;
+
+procesarRespuesta = async function(respuesta, codigo) {
+
+  await procesarOriginal(respuesta, codigo);
+
+  if (!respuesta) return;
+
+  const total = Number(respuesta.cantidad);
+  const ingresadas = respuesta.ingresadas;
+  const restantes = respuesta.restantes;
+
+  if (
+    Number.isInteger(ingresadas) &&
+    Number.isInteger(restantes)
+  ) {
+    elemento("cantidadTexto").textContent =
+      "Compradas: " + total +
+      " | Ingresadas: " + ingresadas +
+      " | Disponibles: " + restantes;
+  }
+
+  if (respuesta.estado !== "valida") return;
+
+  if (
+    !Number.isInteger(ingresadas) ||
+    !Number.isInteger(restantes) ||
+    ingresadas < 0 ||
+    restantes < 1 ||
+    ingresadas + restantes !== total
+  ) {
+    ocultarConfirmacion();
+    mostrarResultado(
+      "REVISAR COMPRA",
+      "No se pudo comprobar el saldo.",
+      "amarillo"
+    );
+    return;
+  }
+
+  ingresosPrevios = ingresadas;
+
+  const contenedor = document.createElement("div");
+  contenedor.id = "selectorPersonas";
+  contenedor.style.margin = "16px 0";
+
+  const etiqueta = document.createElement("label");
+  etiqueta.textContent =
+    "¿Cuántas personas ingresan ahora?";
+  etiqueta.htmlFor = "personasAhora";
+
+  const selector = document.createElement("select");
+  selector.id = "personasAhora";
+
+  selector.style.cssText =
+    "width:100%;padding:15px;font-size:20px;" +
+    "border:2px solid #DCC8F3;border-radius:10px;" +
+    "background:white;";
+
+  if (restantes > 1) {
+    selector.add(new Option("Selecciona cantidad", ""));
+  }
+
+  for (let i = 1; i <= restantes; i++) {
+    selector.add(
+      new Option(
+        i + (i === 1 ? " persona" : " personas"),
+        String(i)
+      )
+    );
+  }
+
+  contenedor.appendChild(etiqueta);
+  contenedor.appendChild(selector);
+
+  const boton = elemento("confirmar");
+
+  boton.parentNode.insertBefore(
+    contenedor,
+    boton
+  );
+
+  boton.textContent = "✓ Confirmar ingreso";
+};
+
+confirmarIngreso = async function() {
+
+  if (
+    ocupado ||
+    !codigoValidado ||
+    !cantidadValidada ||
+    !comprobarAcceso()
+  ) return;
+
+  const selector =
+    document.getElementById("personasAhora");
+
+  if (!selector) {
+    alert("Verifica nuevamente la entrada.");
+    return;
+  }
+
+  const codigo = codigoValidado;
+  const total = cantidadValidada;
+  const previas = ingresosPrevios;
+  const ahora = Number(selector.value);
+  const token = tokenSesion;
+
+  if (
+    !Number.isInteger(ahora) ||
+    ahora < 1 ||
+    ahora > total - previas
+  ) {
+    alert("Selecciona cuántas personas ingresan.");
+    return;
+  }
+
+  ocultarConfirmacion();
+  cambiarOcupado(true);
+
+  mostrarResultado(
+    "Registrando ingreso...",
+    "Confirmando el ingreso de " +
+      ahora + " persona(s).",
+    "neutro"
+  );
+
+  try {
+
+    const respuesta = await enviarSolicitud(
+      "RESONANDO_VALIDAR",
+      {
+        codigo: codigo,
+        confirmar: true,
+        token: token,
+        cantidadEsperada: total,
+        cantidadAhora: ahora,
+        ingresadasEsperadas: previas
+      }
+    );
+
+    await procesarRespuesta(respuesta, codigo);
+
+  } catch (error) {
+
+    mostrarError(error);
+
+  } finally {
+
+    cambiarOcupado(false);
+
+  }
+};
+</script>
